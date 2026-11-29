@@ -74,4 +74,4 @@ novo        = ">= 0.26.0"
 # `rosmsg` is the seam: it holds the bytes, the encapsulation header
 # that says which byte order they are in, and the type identity, and it
 # reads none of the payload.
-crc-nv = { path = "../crc-nv" }
+crc-nv = "^0.1.7"
