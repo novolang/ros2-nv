@@ -5,6 +5,12 @@ All notable changes to ros2-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.11 — 2026-11-29
+
+### Changed
+
+- `xrceframe.crc16_step` calls `crcbits.crc16_arc_step` of crc-nv, which computes the CRC-16/ARC of the serial framing with no allocation.  The loop that the package carried is gone.  The package depends on crc-nv 0.1.7.  No signature or answer changed, and the image of the embedded probe is the same size.
+
 ## 0.1.10 — 2026-11-27
 
 A patch: the examples call without a binding where the answer is a status.

@@ -35,18 +35,17 @@
 // exclusive-or.  The first table entries are 0x0000, 0xC0C1, 0xC181,
 // 0x0140, which are the entries of the reflected polynomial 0xA001.  In
 // the catalogue of parametrised CRC algorithms that is CRC-16/ARC, whose
-// check value over the nine bytes `123456789` is 0xBB3D.  crc-nv's
-// `crc16_modbus` is the same polynomial and reflection with an initial
-// value of 0xFFFF, so it does not give this checksum; its constructor is
-// also `@tier(app)` and builds a list, so a device program cannot call
-// it.  The loop below is therefore the one place this package computes
-// a CRC, and `tests/xrce_tests.nv` holds it to the catalogue's check
-// value.
+// check value over the nine bytes `123456789` is 0xBB3D.  crc-nv has it
+// as `crcbits.crc16_arc_step`, which folds a byte in eight steps with no table
+// and no heap, and `tests/xrce_tests.nv` holds the result to the
+// catalogue's check value.
 //
 // THE ADDRESSES.  The client's default is local address 1 and remote
 // address 0, and the agent's is the reverse ("By default, the Agent
 // address in a serial transport is 0", `serial_transport.h`).  A frame
 // whose remote address is not the receiver's own is dropped.
+
+use crcbits
 
 // The byte that begins a frame: 0x7E.
 pub const XRCE_FRAME_BEGIN = 0x7E
@@ -108,13 +107,7 @@ const ST_CRC_HI = 7
 pub @tier(embedded)
 @no_alloc
 fn crc16_step(state: Int, byte: Int) -> Int []
-    var c = (state ^ byte) & 0xFFFF
-    for _bit in 0..8
-        if (c & 1) == 1
-            c = (c >>> 1) ^ 0xA001
-        else
-            c = c >>> 1
-    c
+    crcbits.crc16_arc_step(state, byte)
 
 // Append one byte to a frame, stuffed.  Answers whether it fitted.
 //

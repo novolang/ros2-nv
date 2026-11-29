@@ -786,13 +786,12 @@ Controllers in place of the radio; a run on two boards over the air has not.
   program reaches a robot's hardware. CAN is the bus inside a vehicle
   and Modbus is the protocol on an industrial sensor; ROS 2 is the layer
   above both, and a gateway node would use one of them and this one.
-- **crc-nv** has the polynomial the serial framing uses, 0x8005 reflected,
-  as `crc16_modbus`. That function starts from 0xFFFF, and the framing
-  starts from 0, which gives a different checksum (CRC-16/ARC, whose check
-  value over `123456789` is 0xBB3D). It is also a host function that builds
-  a table in a list, and a device program cannot call it. `xrceframe`
-  therefore computes the checksum itself, in a loop of eight steps a
-  byte, and holds it to the catalogue's check value in its tests.
+- **crc-nv** computes the checksum of the serial framing, CRC-16/ARC (the
+  polynomial 0x8005 reflected, started from 0, whose check value over
+  `123456789` is 0xBB3D), as `crcbits.crc16_arc_step`: a function of eight
+  steps a byte that needs no table and no allocation, so a device program
+  calls it. `xrceframe` holds the result to the catalogue's check value in
+  its tests.
   **cobs-nv** is not used: the framing stuffs two byte values, which
   is not COBS.
 - **The language's fixed-capacity collections**, `Vec[T; N]` and its

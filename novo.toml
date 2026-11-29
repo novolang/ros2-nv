@@ -1,6 +1,6 @@
 [package]
 name        = "ros2-nv"
-version     = "0.1.10"
+version     = "0.1.11"
 description = "The rclc node model for novo-lang: rcl's return codes, the name rules a node is refused for, QoS compatibility answered before an endpoint is created rather than discovered as silence, a fixed handle table with no allocator behind it, the executor as a step a caller drives, and the Micro XRCE-DDS session that carries it all to a micro-ROS agent over TCP or UDP or, on a device, over a UART, with samples longer than one message joined from the pieces the agent sends them in and cut into pieces to send, and services: a requester that calls and a replier that answers, in both, a request or a reply longer than one message included."
 license     = "Apache-2.0"
 
@@ -60,7 +60,8 @@ novo        = ">= 0.26.0"
 "docs/agent-run.md" = "Running a node against a micro-ROS agent, and what each failure looks like"
 
 [dependencies]
-# NONE, and the absence that matters is a serialiser.
+# crc-nv, for the CRC-16 of the serial framing, which its module `crcbits`
+# computes with no allocation.  The absence that matters is a serialiser.
 #
 # A ROS 2 message on the wire is Common Data Representation, and this
 # package carries a payload as bytes it does not read.  CDR is its own
@@ -73,3 +74,4 @@ novo        = ">= 0.26.0"
 # `rosmsg` is the seam: it holds the bytes, the encapsulation header
 # that says which byte order they are in, and the type identity, and it
 # reads none of the payload.
+crc-nv = { path = "../crc-nv" }
