@@ -5,6 +5,12 @@ All notable changes to ros2-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.12 — 2026-11-30
+
+### Changed
+
+- The `crc-nv` dependency is `^0.2.0`.  No code changed: `xrceframe` takes its CRC-16/ARC from `crcbits`, which crc-nv 0.2.0 keeps.
+
 ## 0.1.11 — 2026-11-29
 
 ### Changed
