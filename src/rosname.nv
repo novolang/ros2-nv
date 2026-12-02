@@ -101,12 +101,6 @@ fn is_name_byte(b: Int) -> Bool
         or b >= '0' and b <= '9'
         or b == '_' or b == '/' or b == '~' or b == '{' or b == '}'
 
-// Whether a byte is a decimal digit.  Two of the rules below ask it,
-// and this is the one place the range is written.
-@tier(system)
-fn is_digit_byte(b: Int) -> Bool
-    b >= '0' and b <= '9'
-
 // Whether any byte of the name is outside the set a name may hold.
 @tier(system)
 fn has_bad_character(s: Str) -> Bool
@@ -127,7 +121,7 @@ fn starts_token_with_digit(s: Str) -> Bool
     while true
         if i >= str.len(s)
             return false
-        if is_token_head(s, i) and is_digit_byte(str.byte_at_or(s, i, 0))
+        if is_token_head(s, i) and ascii.is_digit(str.byte_at_or(s, i, 0))
             return true
         i = i + 1
 

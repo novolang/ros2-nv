@@ -5,6 +5,13 @@ All notable changes to ros2-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.13 — 2026-12-02
+
+### Changed
+
+- The XRCE codec reads its 16-bit and 32-bit fields with `bytes.read_u16_le`, `read_u16_be` and `read_u32_le`: `xrcewire` (the submessage headers, the status, the sample header, the heartbeat, the acknack and the identity), `xrcefrag` (the data front) and `xrcestream` (the length of a history slot). The private `u32_at` and `rosname.is_digit_byte` (now `ascii.is_digit`) are gone. No signature and no answer changed; the readers stop on a range outside the message as the indexes did. The embedded probe is 34,012 bytes of text, 688 bytes less than the 34,700 it was.
+- The toolchain floor is 0.26.10, the release whose device readers over a `Vec[u8; N]` are one function for each width.
+
 ## 0.1.12 — 2026-11-30
 
 ### Changed

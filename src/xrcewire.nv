@@ -706,7 +706,7 @@ fn read_reply(var m: Vec[u8; 512]) -> XrceReply []
         at = (at + 3) / 4 * 4
         if not done and at + 4 <= m.len()
             let id = m[at] as Int
-            let length = m[at + 2] as Int + m[at + 3] as Int * 256
+            let length = bytes.read_u16_le(m, at + 2)
             let body = at + 4
             if id == XRCE_SUB_STATUS_AGENT and body + 2 <= m.len()
                 out = XrceReply { kind: XRCE_REPLY_STATUS_AGENT, request: 0, object: 0,
@@ -714,8 +714,8 @@ fn read_reply(var m: Vec[u8; 512]) -> XrceReply []
                 done = true
             else if id == XRCE_SUB_STATUS and body + 6 <= m.len()
                 out = XrceReply { kind: XRCE_REPLY_STATUS,
-                                  request: m[body] as Int * 256 + m[body + 1] as Int,
-                                  object: m[body + 2] as Int * 256 + m[body + 3] as Int,
+                                  request: bytes.read_u16_be(m, body),
+                                  object: bytes.read_u16_be(m, body + 2),
                                   status: m[body + 4] as Int,
                                   implementation: m[body + 5] as Int }
                 done = true
@@ -851,7 +851,7 @@ pub @tier(embedded)
 fn message_seq(var m: Vec[u8; 512]) -> Int []
     if m.len() < 4
         return -1
-    m[2] as Int + m[3] as Int * 256
+    bytes.read_u16_le(m, 2)
 
 // The first submessage of an id in a received message.
 //
@@ -872,7 +872,7 @@ fn find_submessage(var m: Vec[u8; 512], id: Int) -> XrceSub []
         // A submessage starts at a multiple of four.
         at = (at + 3) / 4 * 4
         if not done and at + 4 <= m.len()
-            let length = m[at + 2] as Int + m[at + 3] as Int * 256
+            let length = bytes.read_u16_le(m, at + 2)
             if (m[at] as Int) == id and at + 4 + length <= m.len()
                 out = XrceSub { id: id, flags: m[at + 1] as Int, body: at + 4, length: length }
                 done = true
@@ -909,8 +909,8 @@ fn read_sample(var m: Vec[u8; 512]) -> XrceSample []
         return none
     XrceSample {
         found: true,
-        request: m[sub.body] as Int * 256 + m[sub.body + 1] as Int,
-        object: m[sub.body + 2] as Int * 256 + m[sub.body + 3] as Int,
+        request: bytes.read_u16_be(m, sub.body),
+        object: bytes.read_u16_be(m, sub.body + 2),
         start: sub.body + 4,
         length: sub.length - 4 }
 
@@ -949,8 +949,8 @@ fn read_heartbeat(var m: Vec[u8; 512]) -> XrceHeartbeat []
     XrceHeartbeat {
         found: true,
         stream: m[sub.body + 4] as Int,
-        first: m[sub.body] as Int + m[sub.body + 1] as Int * 256,
-        last: m[sub.body + 2] as Int + m[sub.body + 3] as Int * 256 }
+        first: bytes.read_u16_le(m, sub.body),
+        last: bytes.read_u16_le(m, sub.body + 2) }
 
 // An ACKNACK read out of a received message.
 pub @value
@@ -975,8 +975,8 @@ fn read_acknack(var m: Vec[u8; 512]) -> XrceAckNack []
     XrceAckNack {
         found: true,
         stream: m[sub.body + 4] as Int,
-        first: m[sub.body] as Int + m[sub.body + 1] as Int * 256,
-        bitmap: m[sub.body + 2] as Int * 256 + m[sub.body + 3] as Int }
+        first: bytes.read_u16_le(m, sub.body),
+        bitmap: bytes.read_u16_be(m, sub.body + 2) }
 
 // A FRAGMENT read out of a received message.
 pub @value
@@ -1020,8 +1020,7 @@ pub @tier(embedded)
 fn sample_i32(var m: Vec[u8; 512], sample: XrceSample) -> Int []
     if not sample.found or sample.length < 4
         return 0
-    let v = m[sample.start] as Int + m[sample.start + 1] as Int * 256
-        + m[sample.start + 2] as Int * 65536 + m[sample.start + 3] as Int * 16777216
+    let v = bytes.read_u32_le(m, sample.start)
     if v >= 2147483648
         return v - 4294967296
     v
@@ -1055,17 +1054,9 @@ fn identity_at(var m: Vec[u8; 512], at: Int) -> XrceIdentity []
     if at < 0 or at + XRCE_IDENTITY_BYTES > m.len()
         return no_identity()
     XrceIdentity {
-        prefix0: u32_at(var m, at), prefix1: u32_at(var m, at + 4),
-        prefix2: u32_at(var m, at + 8), entity: u32_at(var m, at + 12),
-        seq_high: u32_at(var m, at + 16), seq_low: u32_at(var m, at + 20) }
-
-// The 32-bit number at byte `at` of a received message, least significant
-// byte first, unsigned. The caller has checked that it is inside.
-@tier(embedded)
-@no_alloc
-fn u32_at(var m: Vec[u8; 512], at: Int) -> Int []
-    m[at] as Int + m[at + 1] as Int * 256 + m[at + 2] as Int * 65536
-        + m[at + 3] as Int * 16777216
+        prefix0: bytes.read_u32_le(m, at), prefix1: bytes.read_u32_le(m, at + 4),
+        prefix2: bytes.read_u32_le(m, at + 8), entity: bytes.read_u32_le(m, at + 12),
+        seq_high: bytes.read_u32_le(m, at + 16), seq_low: bytes.read_u32_le(m, at + 20) }
 
 // A request at a server, read out of a sample the replier delivered.
 pub @value
@@ -1138,6 +1129,6 @@ fn response_of(var m: Vec[u8; 512], sample: XrceSample) -> XrceResponse []
     XrceResponse {
         found: true,
         object: object,
-        request: m[sample.start] as Int * 256 + m[sample.start + 1] as Int,
+        request: bytes.read_u16_be(m, sample.start),
         start: sample.start + 4,
         length: sample.length - 4 }

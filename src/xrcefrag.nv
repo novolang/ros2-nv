@@ -209,13 +209,13 @@ fn take_data(var a: Vec[u8; 2048]) -> xrcewire.XrceSample []
     let none = xrcewire.XrceSample { found: false, request: 0, object: 0, start: 0, length: 0 }
     if a.len() < DATA_FRONT
         return none
-    let length = a[2] as Int + a[3] as Int * 256
+    let length = bytes.read_u16_le(a, 2)
     if (a[0] as Int) != xrcewire.XRCE_SUB_DATA or length != a.len() - 4
         return none
     if (a[1] as Int & xrcewire.XRCE_FORMAT_MASK) != xrcewire.XRCE_FORMAT_DATA
         return none
-    let request = a[4] as Int * 256 + a[5] as Int
-    let object = a[6] as Int * 256 + a[7] as Int
+    let request = bytes.read_u16_be(a, 4)
+    let object = bytes.read_u16_be(a, 6)
     let n = a.len() - DATA_FRONT
     for i in 0..n
         a[i] = a[i + DATA_FRONT]

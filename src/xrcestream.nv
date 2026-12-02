@@ -289,7 +289,7 @@ fn history_load(var h: Vec[u8; 2056], seq: Int, var m: Vec[u8; 512]) -> Int []
     if h.len() < XRCE_HISTORY_BYTES
         return 0
     let at = slot_at(seq)
-    let n = h[at] as Int + h[at + 1] as Int * 256
+    let n = bytes.read_u16_le(h, at)
     for i in 0..n
         let _ = m.push(h[at + 2 + i])
     n
